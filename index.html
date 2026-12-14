@@ -1,242 +1,181 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Acceso al simulador de absorción curricular de la Facultad de Ciencias Económicas de la Universidad de El Salvador.">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-dDu4vWTqTKgeI7jaxMcYGdvtPnD/Z4bKe9QTbPc6nhY='; img-src 'self'; object-src 'none'; media-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Simulador de absorción curricular</title>
-  <link rel="icon" type="image/png" href="logo-fce.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#221d2b">
+  <title>Planes de estudio | Facultad de Ciencias Económicas · UES</title>
   <style>
     :root {
       color-scheme: light;
-      --navy-950: #071c36;
-      --navy-900: #0b294f;
-      --navy-800: #123d6a;
-      --blue-100: #e8f3fb;
-      --blue-200: #cfe3f2;
-      --red: #a51d2d;
-      --orange: #ff7625;
-      --ink: #182536;
-      --muted: #5d6b7a;
-      --surface: #ffffff;
+      --paper: #fbf8f3; --white: #fff; --ink: #272235; --muted: #5e5666;
+      --wine: #821e39; --wine-dark: #6f172e; --rule: #e7dedb; --rose: #fae9ee;
+      font: 100%/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-width: 320px;
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 28px;
-      background:
-        radial-gradient(circle at 50% 0, rgba(0, 153, 184, .22), transparent 36%),
-        linear-gradient(145deg, var(--navy-950), var(--navy-800));
-      color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    [hidden] { display: none !important; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #aa3e5d; outline-offset: 5px; }
+    .wrap { width: min(68rem, calc(100% - clamp(2rem, 8vw, 7rem))); margin-inline: auto; }
+    .top { background: #fffdf9; border-bottom: 1px solid var(--rule); }
+    .brand { display: flex; align-items: center; gap: 1rem; padding-block: 1rem; }
+    .monogram { flex: none; border-radius: .62rem; background: var(--wine); color: white; padding: .72rem .58rem; font-weight: 800; letter-spacing: .09em; }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: .95rem; }
+    .brand small { color: var(--muted); }
+    .hero {
+      background: radial-gradient(ellipse at 90% 0%, #522233 0%, transparent 52%), #221d2b;
+      color: white; position: relative; overflow: hidden; isolation: isolate;
     }
-
-    main {
-      width: min(700px, 100%);
-      padding: clamp(28px, 6vw, 52px);
-      border: 1px solid rgba(255, 255, 255, .62);
-      border-radius: 24px;
-      background: var(--surface);
-      box-shadow: 0 26px 70px rgba(0, 0, 0, .28);
-      text-align: center;
+    .hero-art {
+      position: absolute; inset: 0 0 0 auto; width: min(50%, 38rem); height: 100%;
+      color: #d97890; opacity: .32; z-index: -1; pointer-events: none;
     }
-
-    .brand-lockup {
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(96px, .72fr);
-      gap: clamp(18px, 4vw, 34px);
-      align-items: center;
-      max-width: 570px;
-      margin: 0 auto;
-      padding: 2px 4px 22px;
-      border-bottom: 1px solid var(--blue-200);
+    .intro { padding-block: clamp(2.65rem, 7vw, 5.5rem) clamp(3.75rem, 9vw, 6.6rem); }
+    .kicker { margin: 0 0 .55rem; color: #f4a9b9; font-size: .77rem; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    h1, h2, p { margin-top: 0; }
+    h1 { max-width: 12em; margin-bottom: .8rem; font: 600 clamp(2.8rem, 7vw, 5rem)/.98 Georgia, serif; letter-spacing: -.047em; }
+    .intro p:last-child { max-width: 32rem; margin-bottom: 0; color: #f0e3e7; font-size: clamp(1rem, 2.5vw, 1.13rem); }
+    .panel { position: relative; margin-top: -1.65rem; }
+    .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .card {
+      display: flex; flex-direction: column; align-items: flex-start;
+      min-width: 0; padding: clamp(1.22rem, 3.6vw, 2.1rem);
+      background: var(--white); color: var(--ink); text-decoration: none;
+      border: 1px solid var(--rule); border-radius: 1.05rem;
+      box-shadow: 0 10px 24px #2c183b0b; transition: background .18s, border-color .18s, transform .18s;
     }
-
-    .brand-logo {
-      display: block;
-      width: 100%;
-      height: auto;
-      object-fit: contain;
+    .card:hover { transform: translateY(-3px); border-color: #b77686; background: #fffafb; }
+    .icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: .82rem; background: var(--rose); color: var(--wine); }
+    .icon svg { width: 1.45rem; height: 1.45rem; }
+    .card-title { margin: 1rem 0 .42rem; font: 700 clamp(1.35rem, 3vw, 1.78rem)/1.13 Georgia, serif; }
+    .desc { color: var(--muted); margin: 0 0 1.12rem; }
+    .cta { margin-top: auto; display: inline-flex; align-items: center; gap: .5rem; color: var(--wine-dark); font-weight: 750; font-size: .92rem; }
+    .cta svg { width: 1.1rem; height: 1.1rem; }
+    .exit-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; padding-block: 1.35rem; }
+    .exit-row p { display: flex; gap: .55rem; align-items: center; color: var(--muted); font-size: .88rem; margin: 0; }
+    .exit-row svg, .quiet svg { width: 1.1rem; height: 1.1rem; flex: none; }
+    .quiet {
+      display: inline-flex; align-items: center; justify-content: center; gap: .55rem; padding: .52rem .95rem;
+      min-height: 2.75rem; border: 1px solid #d6c5c8; border-radius: .62rem;
+      background: #fffdf9; color: var(--wine-dark); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
     }
-
-    .brand-logo--ues {
-      max-height: 112px;
+    .quiet:hover { border-color: var(--wine); background: var(--rose); }
+    .notice, .closed {
+      margin-top: 1.3rem; padding: 1rem 1.25rem; border: 1px solid #e1c8cc;
+      background: #fff6f4; border-radius: .8rem; color: #5d2739;
     }
-
-    .brand-logo--faculty {
-      max-height: 128px;
+    .closed { margin: 0; background: white; padding: clamp(1.3rem, 4vw, 2.5rem); }
+    .closed h2 { font: 700 1.75rem/1.15 Georgia, serif; margin-bottom: .55rem; }
+    .closed p { margin-bottom: 1.25rem; }
+    footer { border-top: 1px solid var(--rule); margin-top: 1rem; padding-block: 1.25rem; color: var(--muted); font-size: .83rem; }
+    @media (max-width: 40rem) {
+      .actions { grid-template-columns: 1fr; }
+      .hero-art { width: 68%; opacity: .2; }
+      .exit-row { align-items: flex-start; }
     }
-
-    .eyebrow {
-      margin: 24px 0 7px;
-      color: var(--red);
-      font-size: .78rem;
-      font-weight: 850;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      color: var(--navy-950);
-      font-size: clamp(1.65rem, 5vw, 2.35rem);
-      line-height: 1.12;
-    }
-
-    .description {
-      max-width: 530px;
-      margin: 14px auto 20px;
-      color: var(--muted);
-      font-size: 1rem;
-      line-height: 1.55;
-    }
-
-    .routes {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      max-width: 570px;
-      margin: 0 auto 24px;
-      text-align: left;
-    }
-
-    .route {
-      min-height: 104px;
-      padding: 15px 16px;
-      border: 1px solid var(--blue-200);
-      border-radius: 14px;
-      background: var(--blue-100);
-    }
-
-    .route strong {
-      display: block;
-      margin-bottom: 7px;
-      color: var(--navy-900);
-      font-size: .92rem;
-      line-height: 1.3;
-    }
-
-    .route span {
-      color: var(--muted);
-      font-size: .84rem;
-      line-height: 1.4;
-    }
-
-    .open-button {
-      display: inline-flex;
-      min-height: 50px;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 24px;
-      border-radius: 12px;
-      background: var(--navy-900);
-      color: #fff;
-      font-weight: 850;
-      text-decoration: none;
-      box-shadow: 0 9px 22px rgba(11, 41, 79, .24);
-      transition: transform .18s ease, background .18s ease;
-    }
-
-    .open-button:hover {
-      transform: translateY(-2px);
-      background: var(--navy-800);
-    }
-
-    .open-button:focus-visible {
-      outline: 4px solid rgba(255, 118, 37, .4);
-      outline-offset: 5px;
-    }
-
-    .access-note {
-      margin: 16px 0 0;
-      color: var(--muted);
-      font-size: .79rem;
-    }
-
-    footer {
-      margin-top: 27px;
-      padding-top: 18px;
-      border-top: 3px solid var(--orange);
-      color: var(--navy-900);
-      font-size: .8rem;
-      font-weight: 750;
-      line-height: 1.5;
-    }
-
-    @media (max-width: 560px) {
-      body { padding: 14px; }
-      main { padding: 26px 18px; border-radius: 18px; }
-      .brand-lockup {
-        grid-template-columns: minmax(0, 1.8fr) minmax(78px, .72fr);
-        gap: 14px;
-      }
-      .routes { grid-template-columns: 1fr; }
-      .route { min-height: 0; text-align: center; }
-      .open-button { width: 100%; }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      .open-button { transition: none; }
+      .card { transition: none; }
+      .card:hover { transform: none; }
     }
   </style>
 </head>
 <body>
+  <header class="top">
+    <div class="wrap brand">
+      <span class="monogram" aria-hidden="true">UES</span>
+      <div><strong>Universidad de El Salvador</strong><small>Facultad de Ciencias Económicas</small></div>
+    </div>
+  </header>
   <main>
-    <div class="brand-lockup" aria-label="Identidad institucional">
-      <img
-        class="brand-logo brand-logo--ues"
-        src="logo-ues.png"
-        alt="Universidad de El Salvador"
-        width="500"
-        height="176"
-        referrerpolicy="no-referrer"
-      >
-      <img
-        class="brand-logo brand-logo--faculty"
-        src="logo-fce.png"
-        alt="Facultad de Ciencias Económicas"
-        width="1417"
-        height="1417"
-        referrerpolicy="no-referrer"
-      >
-    </div>
-
-    <p class="eyebrow">Facultad de Ciencias Económicas</p>
-    <h1>Simulador de absorción curricular</h1>
-    <p class="description">Consulte la absorción de asignaturas hacia los planes de estudio 2027 de las carreras disponibles.</p>
-
-    <div class="routes" aria-label="Planes de absorción disponibles">
-      <div class="route">
-        <strong>Licenciatura en Mercadeo Internacional</strong>
-        <span>Plan 2004 → Plan 2027</span>
+    <section class="hero" aria-labelledby="titulo">
+      <svg class="hero-art" viewBox="0 0 600 340" preserveAspectRatio="xMaxYMid slice" fill="none" aria-hidden="true">
+        <g stroke="currentColor">
+          <path d="M40 340 385-5M98 340 443-5M156 340 501-5M214 340 559-5M272 340 617-5M330 340 675-5M388 340 733-5M446 340 791-5M504 340 849-5"/>
+          <path d="M215 83h385M155 143h445M95 203h505M35 263h565" opacity=".65"/>
+          <circle cx="330" cy="143" r="5" fill="currentColor"/><circle cx="444" cy="143" r="5" fill="currentColor"/>
+          <circle cx="500" cy="203" r="5" fill="currentColor"/><circle cx="267" cy="263" r="5" fill="currentColor"/>
+        </g>
+      </svg>
+      <div class="wrap intro">
+        <p class="kicker">Orientación académica</p>
+        <h1 id="titulo">Planes de estudio</h1>
+        <p>Simula el cambio de plan o consulta la malla curricular de tu carrera.</p>
       </div>
-      <div class="route">
-        <strong>Licenciatura en Administración de Empresas</strong>
-        <span>Plan 1994 → Plan 2027</span>
+    </section>
+    <div class="wrap panel">
+      <div id="menu">
+        <nav class="actions" aria-label="Herramientas académicas">
+          <a class="card" id="absorcion" href="#estado" aria-describedby="detalle-absorcion">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg></span>
+            <span class="card-title">Aplicar absorción</span>
+            <span class="desc" id="detalle-absorcion">Simula qué asignaturas se reconocen al cambiar de plan y compara tus proyecciones de egreso.</span>
+            <span class="cta" aria-hidden="true">Abrir simulador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </a>
+          <a class="card" id="mallas" href="#estado" aria-describedby="detalle-mallas">
+            <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16m6-16v16"/></svg></span>
+            <span class="card-title">Ver mallas curriculares</span>
+            <span class="desc" id="detalle-mallas">Consulta asignaturas y prerrequisitos de los planes 1994, 2004 y 2027. También puedes imprimir la malla.</span>
+            <span class="cta" aria-hidden="true">Elegir carrera y plan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+          </a>
+        </nav>
+        <p class="notice" id="estado" role="status" tabindex="-1" hidden></p>
+        <noscript><p class="notice">Activa JavaScript para abrir las herramientas desde este menú.</p></noscript>
+        <div class="exit-row">
+          <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>El acceso a las herramientas se verifica en la aplicación institucional.</p>
+          <button class="quiet" type="button" id="cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20H5V4h6m2 8h8m-4-4 4 4-4 4"/></svg>Cerrar</button>
+        </div>
       </div>
+      <section class="closed" id="salida" aria-labelledby="titulo-salida" hidden>
+        <h2 id="titulo-salida" tabindex="-1">Menú cerrado</h2>
+        <p>Si esta pestaña sigue abierta, puedes cerrarla desde el navegador. Esta acción no cierra tu sesión de Google.</p>
+        <button class="quiet" type="button" id="volver">Volver al menú</button>
+      </section>
     </div>
-
-    <a
-      class="open-button"xec
-      href="https://script.google.com/a/macros/ues.edu.sv/s/AKfycbx_Xhc6ZLCLkAVoK2UIigYKf2J_CSRzZB1mqXs8KL9z_YoKp5d0CpqlWyy_QEo5zbY/exec"
-      rel="noopener noreferrer"
-      aria-label="Abrir el simulador de absorción curricular"
-    >Abrir simulador</a>
-
-    <p class="access-note">Acceso habilitado únicamente para las personas autorizadas durante la etapa de revisión.</p>
-
-    <footer>
-      Universidad de El Salvador<br>
-      Facultad de Ciencias Económicas
-    </footer>
   </main>
+  <footer><div class="wrap">Facultad de Ciencias Económicas · Universidad de El Salvador</div></footer>
+  <script>
+    'use strict';
+    // CONFIGURACIÓN: pega aquí el enlace de la implementación web, terminado en /exec.
+    // No agregues credenciales, ID de hojas ni otros datos privados a este archivo.
+    const URL_APPS_SCRIPT = 'https://script.google.com/a/macros/ues.edu.sv/s/AKfycbwsZs5nuEtwa3slclFZMT_VHB0YENfrWaz-kDBrFfvb1ivSKR7UiyF5o9rQSqqXUbtT/exec';
+
+    const porId = id => document.getElementById(id);
+    const enlaces = [porId('absorcion'), porId('mallas')];
+    try {
+      const base = new URL(URL_APPS_SCRIPT.trim());
+      const rutaValida = /^\/macros\/s\/[\w-]+\/exec$|^\/a\/macros\/[\w.-]+\/s\/[\w-]+\/exec$/;
+      if (base.origin !== 'https://script.google.com' || base.username || base.password || !rutaValida.test(base.pathname)) {
+        throw new Error('URL de implementación web no válida');
+      }
+      base.searchParams.delete('vista');
+      base.hash = '';
+      enlaces[0].href = base.href;
+      base.searchParams.set('vista', 'malla2027');
+      enlaces[1].href = base.href;
+    } catch {
+      const aviso = porId('estado');
+      aviso.textContent = 'El menú está listo. Para habilitar los accesos, configura la URL de la aplicación de Apps Script en el archivo HTML.';
+      aviso.hidden = false;
+      for (const enlace of enlaces) {
+        enlace.addEventListener('click', evento => {
+          evento.preventDefault();
+          aviso.focus();
+        });
+      }
+    }
+    porId('cerrar').addEventListener('click', () => {
+      porId('menu').hidden = true;
+      porId('salida').hidden = false;
+      porId('titulo-salida').focus();
+      window.close();
+    });
+    porId('volver').addEventListener('click', () => {
+      porId('salida').hidden = true;
+      porId('menu').hidden = false;
+      porId('cerrar').focus();
+    });
+  </script>
 </body>
 </html>
